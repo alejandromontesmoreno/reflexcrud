@@ -30,17 +30,15 @@ class CrudState(rx.State):
             self.estatus=""
             print("Tiempo de mensaje transcurrido")
 
-    def get_producto_clave(self):
-        pass
+    
 
     @rx.event(background=True)
     async def crear_producto(self, data:dict):
         async with self:
             print('Agregado producto a la BD...')
+            print("Datos recibidos:",data)
 
-
-
-            #print('Datos recibidos:',data)
+            
             self.estatus = "Producto registrado"
         await self.handleNotify()
 
@@ -48,7 +46,11 @@ class CrudState(rx.State):
     async def modificar_producto(self, data:dict):
         async with self:
             print('Modificando producto a la BD...')
-            #print('Datos recibidos:',data)
+            print('Datos recibidos:',data)
+
+
+
+
             self.estatus = "Producto modificado"
         await self.handleNotify()
 
@@ -57,17 +59,24 @@ class CrudState(rx.State):
     async def eliminar_producto(self, clave: str):
         async with self:
             print('Eliminando producto a la BD...')
-            #print('Datos recibidos:',data)
+            print('Datos recibidos:',clave)
+
+
             self.estatus = "Producto eliminado"
         await self.handleNotify()    
 
 
 def index() -> rx.Component:
-    return rx.flex(
-        rx.center(
-        rx.heading('Catálogo de Productos',align='center'),
+    # Welcome Page (Index)
+    return rx.center(
+        rx.button(
+            "Ir a Catálogo de productos",
+            on_click=ir_a_otra_pagina
         )
     )
+
+def ir_a_otra_pagina():
+    return rx.redirect("/crud")
 
 
 @rx.page(route='/crud',title='CRUD',on_load=CrudState.get_all_productos)
@@ -76,7 +85,6 @@ def crud() -> rx.Component:
         rx.center(
         rx.heading('Productos',align='center'),
         rx.hstack( 
-            buscar_producto_componente(),
             crear_dialogo_nuevo_producto(),
             justify='center',
             style={'margin-top':'30px'}
@@ -116,12 +124,6 @@ def fila_tabla(producto: Producto) -> rx.Component:
             crear_dialogo_eliminar_producto(producto.clave),
         )
        )
-    )
-
-def buscar_producto_componente()->rx.Component:
-    return rx.hstack(
-        rx.input(placeholder="Clave del producto"),
-        rx.button("Buscar producto",on_click=CrudState.get_producto_clave)
     )
 
 

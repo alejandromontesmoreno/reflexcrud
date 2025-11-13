@@ -4,16 +4,22 @@ from util.notify import notify_component
 from modelo.producto import Producto
 
 class CrudState(rx.State):
-    productos:list[Producto] 
+    productos: list[Producto] = []  
     data: dict
     estatus: str = ""
 
-    @rx.background
+    @rx.event(background=True)
     async def get_all_productos(self): 
+        data = [
+            {"clave": "123", "descripcion": "Paleta",  "existencia": 10},
+            {"clave": "456", "descripcion": "Dulce",   "existencia": 20},
+            {"clave": "789", "descripcion": "Papitas", "existencia": 30},
+        ]
+        
+        # convertir dict -> Producto
+        productos = [Producto(**d) for d in data]
         async with self:
-            self.productos = [{"codigo":"123","descripcion":"Paleta","existencia":10},
-                              {"codigo":"456","descripcion":"Dulce","existencia":20},
-                              {"codigo":"789","descripcion":"Papitas","existencia":30},]     
+            self.productos = productos
 
     
     
@@ -27,7 +33,7 @@ class CrudState(rx.State):
     def get_producto_clave(self):
         pass
 
-    @rx.background
+    @rx.event(background=True)
     async def crear_producto(self, data:dict):
         async with self:
             print('Agregado producto a la BD...')
@@ -38,7 +44,7 @@ class CrudState(rx.State):
             self.estatus = "Producto registrado"
         await self.handleNotify()
 
-    @rx.background
+    @rx.event(background=True)
     async def modificar_producto(self, data:dict):
         async with self:
             print('Modificando producto a la BD...')
@@ -47,7 +53,7 @@ class CrudState(rx.State):
         await self.handleNotify()
 
 
-    @rx.background
+    @rx.event(background=True)
     async def eliminar_producto(self, clave: str):
         async with self:
             print('Eliminando producto a la BD...')
@@ -89,7 +95,7 @@ def tabla_productos(lista_productos: list[Producto])->rx.Component:
     return rx.table.root(
         rx.table.header(
             rx.table.row(
-                rx.table.column_header_cell('Código'),
+                rx.table.column_header_cell('Clave'),
                 rx.table.column_header_cell('Descripción'),
                 rx.table.column_header_cell('Existencia'),
                 rx.table.column_header_cell('Acción'),
@@ -102,12 +108,12 @@ def tabla_productos(lista_productos: list[Producto])->rx.Component:
 
 def fila_tabla(producto: Producto) -> rx.Component:
     return rx.table.row(
-        rx.table.cell(producto.codigo),
+        rx.table.cell(producto.clave),
         rx.table.cell(producto.descripcion),
         rx.table.cell(producto.existencia),
         rx.table.cell(rx.hstack(
-            crear_dialogo_modificar_producto(producto.codigo),
-            crear_dialogo_eliminar_producto(producto.codigo),
+            crear_dialogo_modificar_producto(producto.clave),
+            crear_dialogo_eliminar_producto(producto.clave),
         )
        )
     )
@@ -117,6 +123,7 @@ def buscar_producto_componente()->rx.Component:
         rx.input(placeholder="Clave del producto"),
         rx.button("Buscar producto",on_click=CrudState.get_producto_clave)
     )
+
 
 #Creación de un cuadro de diálogo
 def crear_dialogo_nuevo_producto() -> rx.Component:
@@ -167,7 +174,7 @@ def crear_dialogo_modificar_producto(clave: str) -> rx.Component:
 def formulario_crear_producto() -> rx.Component:
         return rx.form(
             rx.vstack(
-                rx.input(placeholder='Código',name='codigo'),
+                rx.input(placeholder='Clave',name='clave'),
                 rx.input(placeholder='Descripción',name='descripcion'),
                 rx.input(placeholder='Existencia',name='existencia'),
                 rx.dialog.close(rx.button('Guardar',type='submit')
@@ -178,7 +185,7 @@ def formulario_crear_producto() -> rx.Component:
 def formulario_modificar_producto() -> rx.Component:
         return rx.form(
             rx.vstack(
-                rx.input(placeholder='Código',name='codigo'),
+                rx.input(placeholder='Clave',name='clave'),
                 rx.input(placeholder='Descripción',name='descripcion'),
                 rx.input(placeholder='Existencia',name='existencia'),
                 rx.dialog.close(rx.button('Modificar',type='submit')
@@ -211,6 +218,7 @@ def crear_dialogo_eliminar_producto(clave: str) -> rx.Component:
             style={'width':'300px'}
         ),
      )
+
 
 app = rx.App()
 app.add_page(index)

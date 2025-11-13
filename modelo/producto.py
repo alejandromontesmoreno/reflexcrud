@@ -1,5 +1,6 @@
-class Producto():
-    def __init__(self):
-        self.clave = 0
-        self.descripcion = ""
-        self.existencia = 0
+import reflex as rx
+
+class Producto(rx.Model, table=False):
+        clave: str
+        descripcion: str
+        existencia: int
